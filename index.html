@@ -558,6 +558,63 @@
     }
 
     // =====================================================================
+    //  ENTREGA DEL ARCHIVO — compatible con navegadores y apps WebView
+    //  (WebIntoApp, GoNative, Median, etc. suelen bloquear la descarga
+    //  estándar por <a download>, así que se intenta primero compartir
+    //  el archivo con el sistema operativo y se cae en alternativas).
+    // =====================================================================
+    async function deliverPDF(doc, filename) {
+        const pdfBlob = doc.output('blob');
+
+        // 1) Web Share API con archivos — es el método que sí funciona dentro
+        //    de la mayoría de los WebView de apps generadas (Android/iOS),
+        //    porque delega el guardado al sistema operativo.
+        if (navigator.canShare && navigator.share) {
+            try {
+                const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+                if (navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: filename,
+                        text: 'Informe de Seguridad — Kraibe Soluciones'
+                    });
+                    return;
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return; // el usuario canceló el share, no insistir
+                console.warn('Web Share falló, se intenta descarga directa:', e);
+            }
+        }
+
+        // 2) Descarga estándar vía Blob (funciona en navegadores normales)
+        try {
+            const blobUrl = URL.createObjectURL(pdfBlob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+            return;
+        } catch (e) {
+            console.warn('Descarga directa falló, se intenta abrir en nueva pestaña:', e);
+        }
+
+        // 3) Último recurso: abrir el PDF en una nueva pestaña/ventana para
+        //    que el usuario lo guarde manualmente desde el visor del navegador.
+        try {
+            const dataUri = doc.output('dataurlstring');
+            const win = window.open(dataUri, '_blank');
+            if (!win) {
+                alert('No se pudo abrir el informe automáticamente. Si estás dentro de una app (WebIntoApp u otra), abre esta página en Chrome o Safari e inténtalo nuevamente.');
+            }
+        } catch (e) {
+            alert('No se pudo generar la descarga. Abre esta página desde el navegador del teléfono (Chrome/Safari), no desde la vista dentro de la app, e inténtalo nuevamente.');
+        }
+    }
+
+    // =====================================================================
     //  GENERACIÓN DEL INFORME EN PDF — Motor de maquetación profesional
     // =====================================================================
     async function generatePDF() {
@@ -1009,7 +1066,7 @@
             }
 
             const filename = `Informe_Seguridad_${(formData.general.instalacion || 'Kraibe').replace(/\s+/g, '_')}_${(formData.general.fecha || '').replace(/\//g, '-')}.pdf`;
-            doc.save(filename);
+            await deliverPDF(doc, filename);
 
         } catch (err) {
             console.error("ERROR GENERACIÓN PDF:", err);
