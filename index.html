@@ -223,6 +223,7 @@
     let saveTimeout = null;
 
     const LOGO_URL = 'https://res.cloudinary.com/dway4iqeh/image/upload/v1786627054/WhatsApp_Image_2026-08-13_at_09.09.23-removebg-preview_fmyhuv.png';
+    const COVER_LOGO_URL = 'https://res.cloudinary.com/dway4iqeh/image/upload/v1786644420/WhatsApp_Image_2026-08-13_at_14.04.10__1_-removebg-preview_amcnxv.png';
 
     let formData = {
         general: { empresa: 'Kraibe Soluciones', instalacion: '', ciudad: '', fecha: new Date().toLocaleDateString('es-ES'), tecnico: '', elaborador: '' },
@@ -280,11 +281,11 @@
         return crimeStatsData[normalized] || crimeStatsData['default'];
     }
 
-    // ------- Precarga del logo para el PDF -------
-    let logoDataUrlPromise = null;
-    function getLogoDataUrl() {
-        if (!logoDataUrlPromise) {
-            logoDataUrlPromise = fetch(LOGO_URL, { mode: 'cors' })
+    // ------- Precarga de logos para el PDF -------
+    const logoDataUrlPromises = {};
+    function loadDataUrl(url) {
+        if (!logoDataUrlPromises[url]) {
+            logoDataUrlPromises[url] = fetch(url, { mode: 'cors' })
                 .then(r => r.blob())
                 .then(blob => new Promise((resolve, reject) => {
                     const reader = new FileReader();
@@ -292,10 +293,12 @@
                     reader.onerror = reject;
                     reader.readAsDataURL(blob);
                 }))
-                .catch(err => { console.warn('No se pudo cargar el logo para el PDF:', err); return null; });
+                .catch(err => { console.warn('No se pudo cargar un logo para el PDF:', err); return null; });
         }
-        return logoDataUrlPromise;
+        return logoDataUrlPromises[url];
     }
+    function getLogoDataUrl() { return loadDataUrl(LOGO_URL); }
+    function getCoverLogoDataUrl() { return loadDataUrl(COVER_LOGO_URL); }
 
     function getImageDims(dataUrl) {
         return new Promise((resolve, reject) => {
@@ -312,6 +315,7 @@
         updateUI();
         lucide.createIcons();
         getLogoDataUrl(); // precarga en segundo plano
+        getCoverLogoDataUrl();
     };
 
     function renderSidebar() {
@@ -655,6 +659,7 @@
             const sectionsIndex = [];
 
             const logoData = await getLogoDataUrl();
+            const coverLogoData = await getCoverLogoDataUrl();
 
             const setText = (rgb) => doc.setTextColor(rgb[0], rgb[1], rgb[2]);
             const setFill = (rgb) => doc.setFillColor(rgb[0], rgb[1], rgb[2]);
@@ -824,8 +829,8 @@
             doc.setLineWidth(0.5);
             doc.rect(10, 10, PAGE_W - 20, PAGE_H - 20);
 
-            if (logoData) {
-                try { doc.addImage(logoData, 'PNG', PAGE_W / 2 - 21, 36, 42, 42); } catch (e) { /* opcional */ }
+            if (coverLogoData) {
+                try { doc.addImage(coverLogoData, 'PNG', PAGE_W / 2 - 21, 36, 42, 42); } catch (e) { /* opcional */ }
             }
 
             doc.setFont('helvetica', 'bold');
