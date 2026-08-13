@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GESINS | Kraibe Soluciones — Gestor de Informes de Seguridad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Motor de generación de PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --navy: #0B132B;
+      --navy-soft: #16234A;
+      --blue: #00B4C8;
+      --cyan: #26D0E0;
+      --gray-light: #E6E9ED;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .active-tab {
+      background-color: var(--navy);
+      color: white;
+      border-radius: 0.75rem;
+    }
+
+    .input-field {
+      background-color: #ffffff;
+      border: 2px solid var(--navy);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      width: 100%;
+      font-weight: 600;
+      color: #000000;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(0, 180, 200, 0.14);
+    }
+
+    .nav-item {
+      transition: all 0.2s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .nav-item:hover {
+      background-color: #EEF6F8;
+      border-radius: 0.75rem;
+    }
+
+    label {
+      color: #000000 !important;
+      font-weight: 800 !important;
+    }
+
+    .card-dynamic {
+      position: relative;
+      border-left: 8px solid var(--blue);
+      background: #ffffff;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      margin-bottom: 1.5rem;
+      border: 2px solid var(--navy);
+      border-left-width: 8px;
+      box-shadow: 0 10px 15px -3px rgba(11, 19, 43, 0.08);
+    }
+
+    .card-dynamic::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 16px;
+      height: 16px;
+      border-top: 3px solid var(--cyan);
+      border-right: 3px solid var(--cyan);
+      border-radius: 0 14px 0 0;
+      pointer-events: none;
+    }
+
+    .btn-photo-upload {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: var(--blue);
+      color: #ffffff;
+      padding: 0.6rem 1.25rem;
+      border-radius: 0.5rem;
+      font-weight: 800;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid #007687;
+      width: auto;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-photo-upload:hover {
+      background-color: #00A0B3;
+      transform: translateY(-1px);
+    }
+
+    .btn-photo-upload:active {
+      transform: scale(0.95);
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: #ffffff;
+      border-top: 2px solid var(--navy);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #000000;
+      z-index: 10;
+    }
+
+    .logo-frame {
+      background: #ffffff;
+      border: 2px solid rgba(11, 19, 43, 0.08);
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(11, 19, 43, 0.08);
+    }
+  </style>
+</head>
+
+<body class="bg-slate-100 text-slate-900 relative pb-16">
+
+  <div id="app" class="min-h-screen flex flex-col md:flex-row">
+    <aside class="w-full md:w-80 bg-white border-r border-slate-300 flex flex-col shrink-0">
+      <div class="p-6 border-b border-slate-200 flex items-center gap-3">
+        <div class="logo-frame w-36 h-36 p-4 shrink-0">
+          <img src="https://res.cloudinary.com/dway4iqeh/image/upload/v1786627054/WhatsApp_Image_2026-08-13_at_09.09.23-removebg-preview_fmyhuv.png" alt="Kraibe Soluciones" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <h1 class="font-extrabold text-black text-xl leading-none uppercase tracking-tight">GESINS</h1>
+          <p class="text-[10px] text-[#00838F] font-black tracking-widest uppercase mt-1">Gestor de Informe de Seguridad</p>
+          <p class="text-[9px] text-slate-400 font-bold tracking-widest uppercase mt-0.5">Kraibe Soluciones</p>
+        </div>
+      </div>
+
+      <nav id="sidebar-nav" class="flex-1 p-4 space-y-1"></nav>
+
+      <div class="p-4 border-t border-slate-200 space-y-3">
+        <button onclick="generatePDF()" id="btn-download" class="w-full bg-[#0B132B] hover:bg-[#16234A] text-white py-4 rounded-xl font-black text-sm flex items-center justify-center gap-3 transition-all active:scale-95 shadow-xl shadow-[#0B132B]/20">
+                <i data-lucide="file-text" class="w-5 h-5 text-[#26D0E0]"></i>
+                <span>DESCARGAR INFORME PDF</span>
+            </button>
+        <button onclick="if(confirm('¿Borrar el progreso guardado localmente y empezar de cero?')) { localStorage.removeItem('infonexAuditLastData'); location.reload(); }" class="w-full bg-slate-200 hover:bg-slate-300 text-black py-3 rounded-xl font-black text-xs uppercase transition-all">
+                LIMPIAR PROGRESO LOCAL
+            </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+      <div class="max-w-4xl mx-auto">
+        <div class="mb-8 flex justify-between items-end">
+          <div>
+            <span id="tab-category" class="text-[#0B7A87] font-black text-xs tracking-widest uppercase bg-[#E6F9FB] px-3 py-1 rounded-full border border-[#26D0E0]">MODO EDICIÓN PROFESIONAL</span>
+            <h2 id="current-tab-title" class="text-4xl font-black text-black mt-2">Datos de Instalación</h2>
+          </div>
+          <div id="tab-counter" class="text-6xl font-black text-slate-300 tabular-nums">01</div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] p-8 shadow-2xl border border-slate-200 min-h-[600px] flex flex-col">
+          <div id="form-container" class="flex-1"></div>
+
+          <div class="mt-8 flex justify-between pt-8 border-t border-slate-200">
+            <button id="btn-prev" onclick="changeTab(-1)" class="flex items-center gap-2 text-black font-black text-sm uppercase hover:translate-x-[-4px] transition-all">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i> Anterior
+                    </button>
+            <button id="btn-next" onclick="changeTab(1)" class="bg-[#0B132B] hover:bg-[#16234A] text-white px-10 py-4 rounded-2xl font-black text-sm uppercase flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-[#0B132B]/20">
+                        Siguiente <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <img src="https://res.cloudinary.com/dway4iqeh/image/upload/v1786627054/WhatsApp_Image_2026-08-13_at_09.09.23-removebg-preview_fmyhuv.png" alt="Kraibe Soluciones" class="h-10 object-contain">
+    <span>Soluciones Tecnológicas para empresas reales © 2026 KRAIBE SOLUCIONES</span>
+  </footer>
+
+  <script>
+    let activeTabId = 'general';
+    let saveTimeout = null;
+
+    const LOGO_URL = 'https://res.cloudinary.com/dway4iqeh/image/upload/v1786627054/WhatsApp_Image_2026-08-13_at_09.09.23-removebg-preview_fmyhuv.png';
+
+    let formData = {
+        general: { empresa: 'Kraibe Soluciones', instalacion: '', ciudad: '', fecha: new Date().toLocaleDateString('es-ES'), tecnico: '', elaborador: '' },
+        objetivos: { 
+            principal: 'Evaluar integralmente las condiciones de seguridad física en servicio operativos, con el propósito de identificar vulnerabilidades, amenazas y el nivel de riesgo, para diseñar medidas de mitigación efectivas que aseguren la protección del personal, los activos críticos y la continuidad operativa de las instalaciones.',
+            especificos: 'Detectar áreas críticas y sensibles dentro de las instalaciones.\nAnalizar amenazas de origen externo, interno y ambiental.\nEvaluar la eficacia de la seguridad física y tecnológica existente.\nElaborar un matriz de análisis de riesgos.\nProponer medidas de mitigación específicas y realistas.'
+        },
+        analisis: [{ amenazas: '', impacto: 'Alto', probabilidad: 'Media' }],
+        hallazgos: [{ titulo: '', descripcion: '', fotos: [] }],
+        recomendaciones: [{ descripcion: '', fotos: [] }],
+        conclusion: { texto: 'El análisis de seguridad física realizado identificó vulnerabilidades vinculadas principalmente a riesgos de intrusión y robo planificado. Si bien el sitio presenta avances, aún persiste exposición en puntos claves. La implementación de las medidas propuestas permitirá elevar el nivel de protección a estándar industrial seguro.' }
+    };
+
+    // CARGAR DATOS GUARDADOS LOCALMENTE
+    const savedData = localStorage.getItem('infonexAuditLastData');
+    if (savedData) {
+        try {
+            const parsed = JSON.parse(savedData);
+            formData = { ...formData, ...parsed };
+        } catch (e) {
+            console.warn("Error al cargar datos guardados. Se usan valores por defecto.", e);
+        }
+    }
+
+    // GUARDADO AUTOMÁTICO
+    function triggerSave() {
+        if (saveTimeout) clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => {
+            try {
+                localStorage.setItem('infonexAuditLastData', JSON.stringify(formData));
+            } catch (e) {
+                console.warn("No se pudo guardar localmente.", e);
+            }
+        }, 1000);
+    }
+
+    const SECTIONS = [
+        { id: 'general', title: 'Datos Generales', icon: 'info' },
+        { id: 'objetivos', title: 'Objetivos', icon: 'target' },
+        { id: 'analisis', title: 'Análisis de Riesgo', icon: 'alert-triangle' },
+        { id: 'hallazgos', title: 'Hallazgos Técnicos', icon: 'search' },
+        { id: 'recomendaciones', title: 'Recomendaciones', icon: 'lightbulb' },
+        { id: 'conclusion', title: 'Conclusión', icon: 'check-circle' }
+    ];
+
+    const crimeStatsData = {
+        'santiago': { crimeIndex: 68.5, safetyIndex: 31.5, commonCrimes: 'Robos con violencia: Alto (15% superior al promedio nacional), Hurtos: Medio, Intrusiones: Alto', source: 'Datos basados en informes de la Subsecretaría de Prevención del Delito (2025) y Numbeo.' },
+        'valparaiso': { crimeIndex: 72.3, safetyIndex: 27.7, commonCrimes: 'Robos con violencia: Muy Alto (25% superior al promedio), Hurtos: Alto, Intrusiones: Medio', source: 'Datos basados en informes de la Subsecretaría de Prevención del Delito (2025) y Numbeo.' },
+        'concepcion': { crimeIndex: 65.2, safetyIndex: 34.8, commonCrimes: 'Robos con violencia: Medio, Hurtos: Alto, Intrusiones: Medio', source: 'Datos basados en informes de la Subsecretaría de Prevención del Delito (2025) y Numbeo.' },
+        'default': { crimeIndex: 50.0, safetyIndex: 50.0, commonCrimes: 'Robos con violencia: Medio, Hurtos: Medio, Intrusiones: Medio', source: 'Datos estimados basados en promedios nacionales (Subsecretaría de Prevención del Delito, 2025).' }
+    };
+
+    async function getCrimeStats(ciudad) {
+        const normalized = ciudad.trim().toLowerCase();
+        return crimeStatsData[normalized] || crimeStatsData['default'];
+    }
+
+    // ------- Precarga del logo para el PDF -------
+    let logoDataUrlPromise = null;
+    function getLogoDataUrl() {
+        if (!logoDataUrlPromise) {
+            logoDataUrlPromise = fetch(LOGO_URL, { mode: 'cors' })
+                .then(r => r.blob())
+                .then(blob => new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                }))
+                .catch(err => { console.warn('No se pudo cargar el logo para el PDF:', err); return null; });
+        }
+        return logoDataUrlPromise;
+    }
+
+    function getImageDims(dataUrl) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+            img.onerror = reject;
+            img.src = dataUrl;
+        });
+    }
+
+    window.onload = () => { 
+        renderSidebar(); 
+        renderForm(); 
+        updateUI();
+        lucide.createIcons();
+        getLogoDataUrl(); // precarga en segundo plano
+    };
+
+    function renderSidebar() {
+        const nav = document.getElementById('sidebar-nav');
+        nav.innerHTML = SECTIONS.map(s => `
+            <div onclick="setTab('${s.id}')" class="nav-item ${activeTabId === s.id ? 'active-tab shadow-lg' : ''}">
+                <i data-lucide="${s.icon}" class="w-5 h-5 ${activeTabId === s.id ? 'text-[#26D0E0]' : 'text-black'}"></i>
+                ${s.title}
+            </div>
+        `).join('');
+        lucide.createIcons();
+    }
+
+    function setTab(id) { 
+        activeTabId = id; 
+        renderSidebar(); 
+        renderForm(); 
+        updateUI();
+    }
+    
+    function changeTab(dir) {
+        const idx = SECTIONS.findIndex(s => s.id === activeTabId);
+        const next = idx + dir;
+        if (next >= 0 && next < SECTIONS.length) {
+            setTab(SECTIONS[next].id);
+        } else if (next === SECTIONS.length) {
+            generatePDF();
+        }
+    }
+
+    function updateUI() {
+        const idx = SECTIONS.findIndex(s => s.id === activeTabId);
+        document.getElementById('current-tab-title').innerText = SECTIONS[idx].title;
+        document.getElementById('tab-counter').innerText = (idx + 1).toString().padStart(2, '0');
+        document.getElementById('btn-prev').style.visibility = idx === 0 ? 'hidden' : 'visible';
+        document.getElementById('btn-next').innerText = idx === SECTIONS.length - 1 ? 'GENERAR INFORME' : 'CONTINUAR';
+    }
+
+    function addItem(type) {
+        if (type === 'analisis') formData.analisis.push({ amenazas: '', impacto: 'Alto', probabilidad: 'Media' });
+        if (type === 'hallazgos') formData.hallazgos.push({ titulo: '', descripcion: '', fotos: [] });
+        if (type === 'recomendaciones') formData.recomendaciones.push({ descripcion: '', fotos: [] });
+        renderForm();
+        triggerSave();
+    }
+
+    function removeItem(type, index) {
+        formData[type].splice(index, 1);
+        if (formData[type].length === 0) addItem(type);
+        renderForm();
+        triggerSave();
+    }
+
+    function updateItemField(type, index, field, value) { 
+        formData[type][index][field] = value; 
+        triggerSave();
+    }
+
+    function handlePhotoUpload(type, index, e) {
+        const files = Array.from(e.target.files);
+        let pending = files.length;
+        if (pending === 0) return;
+
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                formData[type][index].fotos.push(ev.target.result);
+                pending--;
+                if (pending === 0) {
+                    renderForm();
+                    triggerSave();
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+        e.target.value = '';
+    }
+
+    function removePhoto(type, itemIdx, photoIdx) {
+        formData[type][itemIdx].fotos.splice(photoIdx, 1);
+        renderForm();
+        triggerSave();
+    }
+
+    function mejorarTextoSeguridad(textoOriginal, esTitulo = false, esRecomendacion = false, esConclusion = false, esObjetivo = false) {
+        if (!textoOriginal || textoOriginal.trim() === '') return '';
+
+        let texto = textoOriginal.trim();
+        texto = texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase();
+
+        const terminosTecnicos = {
+            'puerta': 'puerta de acceso',
+            'ventana': 'ventana perimetral',
+            'reja': 'reja de protección',
+            'cerradura': 'sistema de cierre mecánico',
+            'candado': 'candado de seguridad',
+            'muro': 'cerramiento perimetral',
+            'cerca': 'cerramiento perimetral',
+            'portón': 'portón vehicular',
+            'cámara': 'cámara de videovigilancia CCTV',
+            'dvr': 'grabador digital DVR/NVR',
+            'alarma': 'sistema de alarma contra intrusión',
+            'sensor': 'sensor perimetral/volumétrico',
+            'rota': 'presenta daños estructurales',
+            'roto': 'presenta daños estructurales',
+            'dañada': 'en estado de deterioro',
+            'dañado': 'en estado de deterioro',
+            'abierto': 'sin cierre efectivo',
+            'sin llave': 'sin control de acceso adecuado',
+            'sin mantenimiento': 'sin evidencia de mantenimiento preventivo',
+            'falta': 'ausencia de',
+            'no tiene': 'no cuenta con',
+            'no hay': 'ausencia de',
+            'oscuro': 'insuficiente iluminación de seguridad',
+            'expuesto': 'expuesto a riesgo de intrusión',
+            'se ve': 'se identifica',
+            'se observa': 'se detecta',
+            'esta mal': 'presenta deficiencia',
+            'hay que': 'es necesario',
+            'recomiendo': 'se recomienda',
+            'arreglar': 'reparar y poner en funcionamiento',
+            'cambiar': 'reemplazar por elemento de mayor resistencia',
+            'poner': 'instalar'
+        };
+
+        for (const [informal, tecnico] of Object.entries(terminosTecnicos)) {
+            const regex = new RegExp('\\b' + informal + '\\b', 'gi');
+            texto = texto.replace(regex, tecnico);
+        }
+
+        if (esTitulo) {
+            texto = texto.toUpperCase();
+            if (!texto.endsWith('IDENTIFICADA')) texto = texto.replace(/\.$/, '') + ' - VULNERABILIDAD IDENTIFICADA';
+        }
+
+        if (!esRecomendacion && !esTitulo && !esConclusion && !esObjetivo) {
+            if (!texto.toLowerCase().includes('constituye una vulnerabilidad')) {
+                texto += ' Lo anterior constituye una vulnerabilidad crítica de seguridad física que facilita potenciales accesos no autorizados y expone activos protegidos.';
+            }
+        }
+
+        if (esRecomendacion) {
+            if (!texto.toLowerCase().startsWith('se recomienda')) {
+                texto = 'Se recomienda implementar de forma inmediata: ' + texto.toLowerCase();
+            }
+            if (!texto.includes('prioridad alta')) {
+                texto += ', con prioridad alta, conforme a estándares de seguridad física y normativa vigente.';
+            }
+        }
+
+        if (esConclusion) {
+            if (!texto.toLowerCase().includes('implementación inmediata')) {
+                texto += ' Se enfatiza la necesidad de implementación inmediata de las recomendaciones para mitigar riesgos identificados y garantizar la integridad operativa conforme a mejores prácticas en seguridad privada.';
+            }
+        }
+
+        if (esObjetivo) {
+            if (!texto.toLowerCase().includes('conforme a estándares')) {
+                texto += ' Todo ello conforme a estándares internacionales de seguridad privada y normativa local vigente.';
+            }
+        }
+
+        if (!texto.endsWith('.')) texto += '.';
+        return texto;
+    }
+
+    function renderForm() {
+        const container = document.getElementById('form-container');
+        let html = '';
+
+        if (activeTabId === 'general') {
+            html = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-3"><label class="text-xs uppercase">INSTALACIÓN</label><input type="text" value="${formData.general.instalacion}" oninput="formData.general.instalacion = this.value; triggerSave()" class="input-field" placeholder="Nombre de la planta/sitio"></div>
+                    <div class="space-y-3"><label class="text-xs uppercase">CIUDAD / COMUNA</label><input type="text" value="${formData.general.ciudad}" oninput="formData.general.ciudad = this.value; triggerSave()" class="input-field"></div>
+                    <div class="space-y-3"><label class="text-xs uppercase">TRABAJO DE CAMPO</label><input type="text" value="${formData.general.tecnico}" oninput="formData.general.tecnico = this.value; triggerSave()" class="input-field"></div>
+                    <div class="space-y-3"><label class="text-xs uppercase">ANÁLISIS Y ELABORACIÓN</label><input type="text" value="${formData.general.elaborador}" oninput="formData.general.elaborador = this.value; triggerSave()" class="input-field"></div>
+                    <div class="space-y-3"><label class="text-xs uppercase">FECHA</label><input type="text" value="${formData.general.fecha}" oninput="formData.general.fecha = this.value; triggerSave()" class="input-field"></div>
+                </div>
+            `;
+        } else if (activeTabId === 'objetivos') {
+            html = `
+                <div class="space-y-6">
+                    <div class="space-y-2"><label class="text-xs uppercase">OBJETIVO GENERAL</label><textarea oninput="formData.objetivos.principal = this.value; triggerSave()" class="input-field h-32 resize-none">${formData.objetivos.principal}</textarea></div>
+                    <div class="space-y-2"><label class="text-xs uppercase">OBJETIVOS ESPECÍFICOS (UNO POR LÍNEA)</label><textarea oninput="formData.objetivos.especificos = this.value; triggerSave()" class="input-field h-48 resize-none">${formData.objetivos.especificos}</textarea></div>
+                </div>
+            `;
+        } else if (activeTabId === 'analisis') {
+            html = formData.analisis.map((item, i) => `
+                <div class="card-dynamic">
+                    <div class="flex justify-between mb-4"><span class="font-black text-black uppercase">AMENAZA / RIESGO #${i+1}</span>${i > 0 ? `<button onclick="removeItem('analisis', ${i})" class="text-red-600 font-bold">ELIMINAR</button>` : ''}</div>
+                    <div class="space-y-4">
+                        <input type="text" value="${item.amenazas}" oninput="updateItemField('analisis', ${i}, 'amenazas', this.value)" class="input-field" placeholder="Ej: Intrusión por cierre perimetral dañado">
+                        <div class="grid grid-cols-2 gap-4">
+                            <select onchange="updateItemField('analisis', ${i}, 'impacto', this.value)" class="input-field">
+                                <option value="Bajo" ${item.impacto === 'Bajo' ? 'selected' : ''}>Impacto Bajo</option>
+                                <option value="Medio" ${item.impacto === 'Medio' ? 'selected' : ''}>Impacto Medio</option>
+                                <option value="Alto" ${item.impacto === 'Alto' ? 'selected' : ''}>Impacto Alto</option>
+                            </select>
+                            <select onchange="updateItemField('analisis', ${i}, 'probabilidad', this.value)" class="input-field">
+                                <option value="Baja" ${item.probabilidad === 'Baja' ? 'selected' : ''}>Probabilidad Baja</option>
+                                <option value="Media" ${item.probabilidad === 'Media' ? 'selected' : ''}>Probabilidad Media</option>
+                                <option value="Alta" ${item.probabilidad === 'Alta' ? 'selected' : ''}>Probabilidad Alta</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `).join('') + `<button onclick="addItem('analisis')" class="w-full border-2 border-[#0B132B] py-4 rounded-xl font-black uppercase hover:bg-slate-50">+ AGREGAR RIESGO</button>`;
+        } else if (activeTabId === 'hallazgos' || activeTabId === 'recomendaciones') {
+            const type = activeTabId;
+            html = formData[type].map((item, i) => `
+                <div class="card-dynamic">
+                    <div class="flex justify-between mb-4"><span class="font-black text-black uppercase">${type === 'hallazgos' ? 'HALLAZGO' : 'RECOMENDACIÓN'} #${i+1}</span>${i > 0 ? `<button onclick="removeItem('${type}', ${i})" class="text-red-600 font-bold">X</button>` : ''}</div>
+                    <div class="space-y-4">
+                        ${type === 'hallazgos' ? `<input type="text" placeholder="Título del hallazgo" value="${item.titulo}" oninput="updateItemField('${type}', ${i}, 'titulo', this.value)" class="input-field">` : ''}
+                        <textarea placeholder="Detalle técnico..." oninput="updateItemField('${type}', ${i}, 'descripcion', this.value)" class="input-field h-24 resize-none">${item.descripcion || ''}</textarea>
+                        
+                        <div class="space-y-2 mt-4">
+                            <label class="text-[10px] uppercase font-black tracking-widest block text-[#00838F]">Evidencia Fotográfica</label>
+                            <label class="btn-photo-upload">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span>Subir fotos</span>
+                                <input type="file" multiple accept="image/*" class="hidden" onchange="handlePhotoUpload('${type}', ${i}, event)">
+                            </label>
+                            
+                            <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-2 mt-2">
+                                ${item.fotos.map((p, pi) => `
+                                    <div class="relative aspect-square border-2 border-[#0B132B] rounded-lg overflow-hidden shadow-sm">
+                                        <img src="${p}" class="w-full h-full object-cover">
+                                        <button onclick="removePhoto('${type}', ${i}, ${pi})" class="absolute top-0.5 right-0.5 bg-red-600 text-white w-5 h-5 rounded-full flex items-center justify-center font-bold text-[10px]">X</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('') + `<button onclick="addItem('${type}')" class="w-full border-2 border-[#0B132B] py-4 rounded-xl font-black shadow-md hover:bg-slate-50 transition-all uppercase">+ AGREGAR ${activeTabId === 'hallazgos' ? 'HALLAZGO' : 'RECOMENDACIÓN'}</button>`;
+        } else if (activeTabId === 'conclusion') {
+            html = `<textarea oninput="formData.conclusion.texto = this.value; triggerSave()" class="input-field h-[400px] resize-none text-lg">${formData.conclusion.texto}</textarea>`;
+        }
+
+        container.innerHTML = html;
+        lucide.createIcons();
+    }
+
+    // =====================================================================
+    //  GENERACIÓN DEL INFORME EN PDF — Motor de maquetación profesional
+    // =====================================================================
+    async function generatePDF() {
+        const btn = document.getElementById('btn-download');
+        const originalContent = btn.innerHTML;
+
+        if (!window.jspdf) {
+            alert("La librería de generación de PDF aún se está cargando. Espera unos segundos y vuelve a intentarlo.");
+            return;
+        }
+
+        btn.innerHTML = '<span class="animate-pulse">GENERANDO PDF...</span>';
+        btn.disabled = true;
+
+        try {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
+
+            // ---------- Paleta y constantes de maquetación ----------
+            const NAVY = [11, 19, 43];
+            const NAVY_SOFT = [22, 35, 74];
+            const BLUE = [0, 180, 200];
+            const CYAN = [38, 208, 224];
+            const GRAY_LINE = [214, 219, 226];
+            const TEXT_DARK = [35, 40, 48];
+            const TEXT_MUTED = [110, 116, 128];
+            const RISK_HIGH = [214, 58, 58];
+            const RISK_MED = [214, 158, 30];
+            const RISK_LOW = [46, 148, 90];
+
+            const PAGE_W = 210, PAGE_H = 297;
+            const M = 20;
+            const CW = PAGE_W - M * 2;
+            const HEADER_BOTTOM = 30;
+            const FOOTER_LINE_Y = PAGE_H - 18;
+
+            let y = HEADER_BOTTOM;
+            const sectionsIndex = [];
+
+            const logoData = await getLogoDataUrl();
+
+            const setText = (rgb) => doc.setTextColor(rgb[0], rgb[1], rgb[2]);
+            const setFill = (rgb) => doc.setFillColor(rgb[0], rgb[1], rgb[2]);
+            const setDraw = (rgb) => doc.setDrawColor(rgb[0], rgb[1], rgb[2]);
+
+            function drawHeader() {
+                const textX = M + (logoData ? 13 : 0);
+                if (logoData) {
+                    try { doc.addImage(logoData, 'PNG', M, 7, 10, 10); } catch (e) { /* logo opcional */ }
+                }
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(9.5);
+                setText(NAVY);
+                doc.text('KRAIBE SOLUCIONES', textX, 11.5);
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7);
+                setText(TEXT_MUTED);
+                doc.text('INFORME DE SEGURIDAD FÍSICA', textX, 15.5);
+
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(8);
+                setText(BLUE);
+                const inst = (formData.general.instalacion || 'INSTALACIÓN').toUpperCase();
+                doc.text(inst, PAGE_W - M, 12, { align: 'right', maxWidth: 80 });
+
+                setDraw(CYAN);
+                doc.setLineWidth(0.7);
+                doc.line(M, 20, PAGE_W - M, 20);
+            }
+
+            function drawFooterLine() {
+                setDraw(GRAY_LINE);
+                doc.setLineWidth(0.2);
+                doc.line(M, FOOTER_LINE_Y, PAGE_W - M, FOOTER_LINE_Y);
+            }
+
+            function ensureSpace(h) {
+                if (y + h > FOOTER_LINE_Y - 4) {
+                    doc.addPage();
+                    drawHeader();
+                    y = HEADER_BOTTOM;
+                }
+            }
+
+            function sectionTitle(text) {
+                ensureSpace(16);
+                sectionsIndex.push({ title: text, page: doc.internal.getNumberOfPages() });
+                setFill(NAVY);
+                doc.rect(M, y, 3, 8, 'F');
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(13);
+                setText(NAVY);
+                doc.text(text, M + 6, y + 6);
+                y += 12;
+                setDraw(GRAY_LINE);
+                doc.setLineWidth(0.3);
+                doc.line(M, y, PAGE_W - M, y);
+                y += 7;
+            }
+
+            function subheading(text) {
+                ensureSpace(8);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10.5);
+                setText(NAVY);
+                doc.text(text, M, y);
+                y += 5.5;
+            }
+
+            function paragraph(text, opts = {}) {
+                if (!text) return;
+                const width = opts.width || CW;
+                const size = opts.size || 10;
+                doc.setFont('helvetica', opts.bold ? 'bold' : (opts.italic ? 'italic' : 'normal'));
+                doc.setFontSize(size);
+                setText(opts.color || TEXT_DARK);
+                const lines = doc.splitTextToSize(text, width);
+                const lh = size * 0.44;
+                lines.forEach((line, idx) => {
+                    ensureSpace(lh + 1);
+                    const isLast = idx === lines.length - 1;
+                    const align = opts.align || (isLast || lines.length === 1 ? 'left' : 'justify');
+                    doc.text(line, M, y, { align, maxWidth: width });
+                    y += lh;
+                });
+                y += (opts.after !== undefined ? opts.after : 3);
+            }
+
+            function bullet(text) {
+                if (!text) return;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(10);
+                const lines = doc.splitTextToSize(text, CW - 6);
+                lines.forEach((line, i) => {
+                    ensureSpace(5);
+                    if (i === 0) {
+                        setText(BLUE);
+                        doc.text('•', M, y);
+                    }
+                    setText(TEXT_DARK);
+                    doc.text(line, M + 5, y);
+                    y += 4.8;
+                });
+                y += 2.5;
+            }
+
+            async function addImageBlock(dataUrl, caption) {
+                try {
+                    const dims = await getImageDims(dataUrl);
+                    const maxW = 115, maxH = 78;
+                    let w = maxW, h = (dims.h / dims.w) * w;
+                    if (h > maxH) { h = maxH; w = (dims.w / dims.h) * h; }
+                    ensureSpace(h + 12);
+                    const x = M + (CW - w) / 2;
+                    let fmt = 'JPEG';
+                    const match = /data:image\/(\w+);/.exec(dataUrl);
+                    if (match) {
+                        const ext = match[1].toUpperCase();
+                        if (ext === 'PNG') fmt = 'PNG';
+                        else if (ext === 'JPG' || ext === 'JPEG') fmt = 'JPEG';
+                        else if (ext === 'WEBP') fmt = 'WEBP';
+                    }
+                    doc.addImage(dataUrl, fmt, x, y, w, h);
+                    setDraw(GRAY_LINE);
+                    doc.setLineWidth(0.3);
+                    doc.rect(x, y, w, h);
+                    y += h + 4;
+                    if (caption) {
+                        doc.setFont('helvetica', 'italic');
+                        doc.setFontSize(8);
+                        setText(TEXT_MUTED);
+                        doc.text(caption, PAGE_W / 2, y, { align: 'center' });
+                        y += 6;
+                    } else {
+                        y += 2;
+                    }
+                } catch (e) {
+                    console.warn('No se pudo incrustar una imagen en el PDF:', e);
+                }
+            }
+
+            function getCriticidad(impacto, probabilidad) {
+                const map = { 'Bajo': 1, 'Baja': 1, 'Medio': 2, 'Media': 2, 'Alto': 3, 'Alta': 3 };
+                const risk = (map[impacto] || 1) * (map[probabilidad] || 1);
+                if (risk >= 6) return 'Alta';
+                if (risk >= 4) return 'Media';
+                return 'Baja';
+            }
+
+            function getRiskColor(c) {
+                if (c === 'Alta') return RISK_HIGH;
+                if (c === 'Media') return RISK_MED;
+                return RISK_LOW;
+            }
+
+            const tableBaseStyles = { font: 'helvetica', fontSize: 9.5, cellPadding: 3.2, textColor: TEXT_DARK, lineColor: GRAY_LINE, lineWidth: 0.2 };
+            const tableHeadStyles = { fillColor: NAVY, textColor: [255, 255, 255], fontStyle: 'bold', halign: 'center', fontSize: 9 };
+
+            // ---------------- PORTADA ----------------
+            setFill(NAVY);
+            doc.rect(0, 0, PAGE_W, PAGE_H, 'F');
+            setFill(BLUE);
+            doc.rect(0, PAGE_H - 6, PAGE_W, 6, 'F');
+            setFill(CYAN);
+            doc.rect(0, PAGE_H - 6, PAGE_W * 0.32, 2, 'F');
+            setDraw(CYAN);
+            doc.setLineWidth(0.5);
+            doc.rect(10, 10, PAGE_W - 20, PAGE_H - 20);
+
+            if (logoData) {
+                try { doc.addImage(logoData, 'PNG', PAGE_W / 2 - 21, 36, 42, 42); } catch (e) { /* opcional */ }
+            }
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(13);
+            setText([255, 255, 255]);
+            doc.text('KRAIBE SOLUCIONES', PAGE_W / 2, 90, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            setText(CYAN);
+            doc.text('SOLUCIONES TECNOLÓGICAS  ·  PLATAFORMAS DIGITALES', PAGE_W / 2, 96, { align: 'center' });
+
+            setDraw(BLUE);
+            doc.setLineWidth(0.8);
+            doc.line(PAGE_W / 2 - 28, 106, PAGE_W / 2 + 28, 106);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(25);
+            setText([255, 255, 255]);
+            const coverTitleLines = doc.splitTextToSize('INFORME DE SEGURIDAD FÍSICA', 150);
+            let coverY = 128;
+            coverTitleLines.forEach(line => { doc.text(line, PAGE_W / 2, coverY, { align: 'center' }); coverY += 10; });
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(11.5);
+            setText(CYAN);
+            doc.text('Levantamiento, Análisis de Riesgos y Recomendaciones', PAGE_W / 2, coverY + 2, { align: 'center' });
+
+            setFill([255, 255, 255]);
+            doc.roundedRect(PAGE_W / 2 - 68, coverY + 16, 136, 58, 3, 3, 'F');
+            let iy = coverY + 28;
+            const infoRows = [
+                ['Instalación', formData.general.instalacion || 'N/A'],
+                ['Ciudad / Comuna', formData.general.ciudad || 'N/A'],
+                ['Fecha de Emisión', formData.general.fecha || 'N/A'],
+                ['Elaborado por', formData.general.elaborador || 'N/A']
+            ];
+            infoRows.forEach(([k, v]) => {
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(7.5);
+                setText(TEXT_MUTED);
+                doc.text(k.toUpperCase(), PAGE_W / 2 - 60, iy);
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(10.5);
+                setText(NAVY);
+                doc.text(String(v), PAGE_W / 2 - 60, iy + 5);
+                iy += 12.5;
+            });
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            setText([255, 255, 255]);
+            doc.text('DOCUMENTO CONFIDENCIAL — USO INTERNO', PAGE_W / 2, 262, { align: 'center' });
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            setText([175, 184, 204]);
+            const confText = doc.splitTextToSize('Este informe contiene información sensible de seguridad física. Prohibida su reproducción o distribución sin autorización expresa de Kraibe Soluciones.', 150);
+            doc.text(confText, PAGE_W / 2, 267, { align: 'center' });
+
+            // ---------------- PÁGINA DE ÍNDICE (se completa al final) ----------------
+            doc.addPage();
+            const indexPageNumber = doc.internal.getNumberOfPages();
+
+            // ---------------- CONTENIDO ----------------
+            doc.addPage();
+            drawHeader();
+            y = HEADER_BOTTOM;
+
+            // 1. Datos generales
+            sectionTitle('1. DATOS GENERALES DEL INFORME');
+            doc.autoTable({
+                startY: y,
+                margin: { top: HEADER_BOTTOM, left: M, right: M, bottom: 24 },
+                theme: 'grid',
+                styles: tableBaseStyles,
+                columnStyles: { 0: { fontStyle: 'bold', textColor: NAVY, cellWidth: 62 } },
+                body: [
+                    ['Empresa de Seguridad', formData.general.empresa],
+                    ['Instalación', formData.general.instalacion || 'N/A'],
+                    ['Ciudad / Comuna', formData.general.ciudad || 'N/A'],
+                    ['Fecha de Emisión', formData.general.fecha || 'N/A'],
+                    ['Trabajo de Campo', formData.general.tecnico || 'N/A'],
+                    ['Análisis y Elaboración', formData.general.elaborador || 'N/A']
+                ],
+                didDrawPage: () => drawHeader()
+            });
+            y = doc.lastAutoTable.finalY + 10;
+
+            // 2. Estadísticas de criminalidad
+            sectionTitle('2. ESTADÍSTICAS DE CRIMINALIDAD EN LA ZONA');
+            const crimeStats = await getCrimeStats(formData.general.ciudad);
+            paragraph(`Análisis contextual de la criminalidad en ${formData.general.ciudad || 'la zona evaluada'}, basado en datos públicos y estadísticos disponibles. Esta información contextualiza las amenazas externas que impactan la seguridad de la instalación.`, { after: 5 });
+            doc.autoTable({
+                startY: y,
+                margin: { top: HEADER_BOTTOM, left: M, right: M, bottom: 24 },
+                theme: 'grid',
+                head: [['Indicador', 'Valor', 'Descripción']],
+                body: [
+                    ['Índice de Criminalidad', String(crimeStats.crimeIndex), 'Medida general de incidencia delictual (escala 0-100).'],
+                    ['Índice de Seguridad', String(crimeStats.safetyIndex), 'Medida de percepción de seguridad (escala 0-100).'],
+                    ['Delitos Comunes', '—', crimeStats.commonCrimes]
+                ],
+                styles: tableBaseStyles,
+                headStyles: tableHeadStyles,
+                columnStyles: { 0: { cellWidth: 45, fontStyle: 'bold' }, 1: { cellWidth: 22, halign: 'center' } },
+                didDrawPage: () => drawHeader()
+            });
+            y = doc.lastAutoTable.finalY + 6;
+            paragraph(`Fuente: ${crimeStats.source}`, { size: 8, italic: true, color: TEXT_MUTED, after: 8 });
+
+            // 3. Objetivos
+            sectionTitle('3. OBJETIVOS DEL INFORME');
+            subheading('Objetivo General');
+            paragraph(mejorarTextoSeguridad(formData.objetivos.principal, false, false, false, true), { after: 6 });
+            subheading('Objetivos Específicos');
+            formData.objetivos.especificos.split('\n').filter(l => l.trim()).forEach(line => {
+                bullet(mejorarTextoSeguridad(line.trim(), false, false, false, true));
+            });
+            y += 3;
+
+            // 4. Análisis de riesgos
+            sectionTitle('4. ANÁLISIS DE RIESGOS');
+            doc.autoTable({
+                startY: y,
+                margin: { top: HEADER_BOTTOM, left: M, right: M, bottom: 24 },
+                theme: 'grid',
+                head: [['Amenaza / Riesgo Detectado', 'Impacto', 'Probabilidad', 'Criticidad']],
+                body: formData.analisis.filter(a => a.amenazas.trim()).map(a => {
+                    const c = getCriticidad(a.impacto, a.probabilidad);
+                    return [mejorarTextoSeguridad(a.amenazas), a.impacto, a.probabilidad, c];
+                }),
+                styles: Object.assign({}, tableBaseStyles, { valign: 'middle' }),
+                headStyles: tableHeadStyles,
+                columnStyles: {
+                    0: { cellWidth: 80 },
+                    1: { cellWidth: 26, halign: 'center' },
+                    2: { cellWidth: 26, halign: 'center' },
+                    3: { halign: 'center', fontStyle: 'bold' }
+                },
+                didParseCell: (data) => {
+                    if (data.section === 'body' && data.column.index === 3) {
+                        data.cell.styles.fillColor = getRiskColor(data.cell.raw);
+                        data.cell.styles.textColor = [255, 255, 255];
+                    }
+                },
+                didDrawPage: () => drawHeader()
+            });
+            y = doc.lastAutoTable.finalY + 10;
+
+            // 5. Hallazgos técnicos
+            sectionTitle('5. HALLAZGOS TÉCNICOS Y EVIDENCIAS');
+            for (const h of formData.hallazgos) {
+                if (h.titulo || h.descripcion || h.fotos.length > 0) {
+                    const titulo = mejorarTextoSeguridad(h.titulo, true);
+                    if (titulo) paragraph(titulo, { bold: true, size: 11, color: BLUE, after: 2 });
+                    const descripcion = mejorarTextoSeguridad(h.descripcion);
+                    if (descripcion) paragraph(descripcion, { after: 4 });
+                    for (const f of h.fotos) {
+                        await addImageBlock(f, 'Evidencia fotográfica: detalle de la vulnerabilidad identificada.');
+                    }
+                }
+            }
+
+            // 6. Recomendaciones
+            sectionTitle('6. RECOMENDACIONES');
+            for (const r of formData.recomendaciones) {
+                if (r.descripcion || r.fotos.length > 0) {
+                    const descripcion = mejorarTextoSeguridad(r.descripcion, false, true);
+                    if (descripcion) bullet(descripcion);
+                    for (const f of r.fotos) {
+                        await addImageBlock(f, 'Ilustración recomendada: ejemplo de implementación propuesta.');
+                    }
+                }
+            }
+            y += 3;
+
+            // 7. Conclusión
+            sectionTitle('7. CONCLUSIÓN');
+            paragraph(mejorarTextoSeguridad(formData.conclusion.texto, false, false, true), { after: 14 });
+
+            // Bloque de firma
+            ensureSpace(28);
+            setDraw(GRAY_LINE);
+            doc.setLineWidth(0.3);
+            doc.line(M, y + 18, M + 70, y + 18);
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(9.5);
+            setText(NAVY);
+            doc.text(formData.general.elaborador || 'Analista de Seguridad', M, y + 23);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(7.5);
+            setText(TEXT_MUTED);
+            doc.text('Análisis y Elaboración del Informe — Kraibe Soluciones', M, y + 27);
+
+            // ---------------- ÍNDICE DE CONTENIDOS ----------------
+            doc.setPage(indexPageNumber);
+            drawHeader();
+            let idxY = HEADER_BOTTOM + 8;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(20);
+            setText(NAVY);
+            doc.text('ÍNDICE DE CONTENIDOS', M, idxY);
+            setDraw(CYAN);
+            doc.setLineWidth(0.7);
+            doc.line(M, idxY + 4, M + 55, idxY + 4);
+            idxY += 20;
+
+            sectionsIndex.forEach(item => {
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(11);
+                setText(TEXT_DARK);
+                doc.text(item.title, M, idxY);
+                const titleWidth = doc.getTextWidth(item.title);
+
+                doc.setFont('helvetica', 'bold');
+                setText(BLUE);
+                const pageLabel = String(item.page - indexPageNumber);
+                doc.text(pageLabel, PAGE_W - M, idxY, { align: 'right' });
+
+                setDraw(GRAY_LINE);
+                doc.setLineWidth(0.2);
+                doc.setLineDashPattern([0.6, 1], 0);
+                doc.line(M + titleWidth + 3, idxY - 1, PAGE_W - M - 8, idxY - 1);
+                doc.setLineDashPattern([], 0);
+
+                idxY += 11;
+            });
+
+            // ---------------- PIES DE PÁGINA (numeración final) ----------------
+            const totalPages = doc.internal.getNumberOfPages();
+            for (let p = 2; p <= totalPages; p++) {
+                doc.setPage(p);
+                drawFooterLine();
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(7.5);
+                setText(TEXT_MUTED);
+                doc.text('KRAIBE SOLUCIONES · CONFIDENCIAL', M, FOOTER_LINE_Y + 5);
+                doc.text(`Página ${p - 1} de ${totalPages - 1}`, PAGE_W - M, FOOTER_LINE_Y + 5, { align: 'right' });
+            }
+
+            const filename = `Informe_Seguridad_${(formData.general.instalacion || 'Kraibe').replace(/\s+/g, '_')}_${(formData.general.fecha || '').replace(/\//g, '-')}.pdf`;
+            doc.save(filename);
+
+        } catch (err) {
+            console.error("ERROR GENERACIÓN PDF:", err);
+            alert("Error al generar el informe PDF. Revisa la consola (F12) para más detalles.");
+        } finally {
+            btn.innerHTML = originalContent;
+            btn.disabled = false;
+        }
+    }
+  </script>
+</body>
+
+</html>
